@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Tushar: follow every droplet on a condensing surface."""
+"""SteamDrop: follow every droplet on a condensing surface."""
 
 from .surface import Fluid, Surface, fluid, rose_steam_correlation
 from .wall import Frame, Steady, Wall, size_distribution

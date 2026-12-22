@@ -1,9 +1,9 @@
 Required Notice: Copyright 2026 Hemavardhan Juvvi (https://github.com/hemu171)
 
-Tushar is licensed under the PolyForm Noncommercial License 1.0.0 (LICENSE).
+SteamDrop is licensed under the PolyForm Noncommercial License 1.0.0 (LICENSE).
 Commercial licences are available from the licensor; see COMMERCIAL.md.
 
-Tushar depends on NumPy, Numba (BSD) and CoolProp (MIT), which are installed separately.
+SteamDrop depends on NumPy, Numba (BSD) and CoolProp (MIT), which are installed separately.
 
 The droplet growth model follows Kim & Kim, J. Heat Transfer 133, 081502 (2011); the drop size
 distribution follows Le Fevre & Rose (1966). Only their published equations are used.

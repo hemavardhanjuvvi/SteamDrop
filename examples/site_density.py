@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-from tushar import Surface, Wall, size_distribution
+from steamdrop import Surface, Wall, size_distribution
 
 DOCS = Path(__file__).parent.parent / "docs"
 SHOWN = 1e9  # the case whose drop sizes are kept

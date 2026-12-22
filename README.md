@@ -1,14 +1,14 @@
-# Tushar
+# SteamDrop
 
-[![Tests](https://github.com/hemu171/Tushar/actions/workflows/test.yml/badge.svg)](https://github.com/hemu171/Tushar/actions/workflows/test.yml) ![Licence: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)
+[![Tests](https://github.com/hemu171/SteamDrop/actions/workflows/test.yml/badge.svg)](https://github.com/hemu171/SteamDrop/actions/workflows/test.yml) ![Licence: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/licence-PolyForm%20Noncommercial%201.0.0-blue)
 
 **Every droplet on a condenser wall, from the first nucleus to the drop that slides off.**
 
-Steam that condenses in drops instead of a film can carry several times more heat, which is why people coat condenser tubes. How much more depends on a crowd of drops that spans three decades of size, all growing, merging and leaving. The usual way to predict it is to assume a size distribution, the one Le Fevre and Rose wrote down in 1966. Tushar assumes nothing about sizes. It follows every drop.
+Steam that condenses in drops instead of a film can carry several times more heat, which is why people coat condenser tubes. How much more depends on a crowd of drops that spans three decades of size, all growing, merging and leaving. The usual way to predict it is to assume a size distribution, the one Le Fevre and Rose wrote down in 1966. SteamDrop assumes nothing about sizes. It follows every drop.
 
 ![A patch of wall with drops growing, merging and sliding off, drawn from the simulation](docs/wall.gif)
 
-**Try it live: [hemu171.github.io/Tushar](https://hemu171.github.io/Tushar/).** It runs the same model in your browser, with sliders for the surface. There is nothing to install. The code is in [`demo/`](demo).
+**Try it live: [hemu171.github.io/SteamDrop](https://hemu171.github.io/SteamDrop/).** It runs the same model in your browser, with sliders for the surface. There is nothing to install. The code is in [`demo/`](demo).
 
 ## What it shows
 
@@ -27,11 +27,11 @@ How far to trust the fluxes: random site patterns move them by about 1 %. The de
 ## Use it
 
 ```sh
-pip install git+https://github.com/hemu171/Tushar
+pip install git+https://github.com/hemu171/SteamDrop
 ```
 
 ```python
-from tushar import Surface, Wall
+from steamdrop import Surface, Wall
 
 surface = Surface(sites=1e9, subcooling=2.0, advancing_deg=95, receding_deg=85)
 print(surface.critical_radius, surface.departure_radius)   # 10 nm, 1.0 mm
@@ -46,7 +46,7 @@ x, y, r = wall.drops                   # every drop, any time you like
 Any fluid CoolProp knows:
 
 ```python
-from tushar import Surface, fluid
+from steamdrop import Surface, fluid
 r134a = Surface(fluid=fluid("R134a", 40), sites=1e10, advancing_deg=110, receding_deg=95)
 ```
 

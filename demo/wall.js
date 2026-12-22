@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-// The same model as tushar/surface.py and tushar/wall.py, small enough to run live in a page.
+// The same model as steamdrop/surface.py and steamdrop/wall.py, small enough to run live in a page.
 // tests/test_demo.py checks it against the Python code.
 (function (root) {
   "use strict";
@@ -140,6 +140,6 @@
     coverage() { let a = 0; for (let i = 0; i < this.n; i++) a += this.reach(this.r[i]) ** 2; return Math.PI * a / this.size ** 2; }
     flux(volume, seconds) { return this.s.cap * volume * this.s.rl / (seconds * this.size ** 2); }
   }
-  root.Tushar = { surface, Wall };
-  if (typeof module !== "undefined") module.exports = root.Tushar;
+  root.SteamDrop = { surface, Wall };
+  if (typeof module !== "undefined") module.exports = root.SteamDrop;
 })(typeof window !== "undefined" ? window : globalThis);

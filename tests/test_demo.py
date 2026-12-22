@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from tushar import Surface, Wall
+from steamdrop import Surface, Wall
 
 node = shutil.which("node")
 pytestmark = pytest.mark.skipif(not node, reason="needs node")

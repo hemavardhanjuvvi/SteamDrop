@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use Tushar in research or teaching, please cite it as below."
-title: "Tushar"
+message: "If you use SteamDrop in research or teaching, please cite it as below."
+title: "SteamDrop"
 abstract: "Follows every droplet on a condenser wall through nucleation, growth, coalescence, sliding and coalescence-induced jumping, and reports heat flux, coverage and drop size distributions against the Le Fevre-Rose theory."
 type: software
 authors:
@@ -8,7 +8,7 @@ authors:
     given-names: "Hemavardhan"
     alias: "hemu171"
     affiliation: "BITS Pilani"
-repository-code: "https://github.com/hemu171/Tushar"
+repository-code: "https://github.com/hemu171/SteamDrop"
 license: PolyForm-Noncommercial-1.0.0
 date-released: "2026-12-22"
 version: 0.2.0

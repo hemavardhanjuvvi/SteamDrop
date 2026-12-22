@@ -1,6 +1,6 @@
-# Licensing Tushar
+# Licensing SteamDrop
 
-Tushar is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). This page is a plain-language summary. The licence text decides, and this is not legal advice.
+SteamDrop is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). This page is a plain-language summary. The licence text decides, and this is not legal advice.
 
 ## Free to use
 
@@ -12,7 +12,7 @@ Tushar is source-available under the [PolyForm Noncommercial License 1.0.0](LICE
 
 Any other use by or for a company, including internal evaluation, consulting work, paid hosting, products, services, and research with an anticipated commercial application. The noncommercial licence does not let you sublicense or transfer your rights.
 
-To ask for a commercial licence, open an issue titled **Commercial licence request** at https://github.com/hemu171/Tushar or contact [hemu171 on GitHub](https://github.com/hemu171). Describe the organisation, the intended use and whether you need to distribute changes.
+To ask for a commercial licence, open an issue titled **Commercial licence request** at https://github.com/hemu171/SteamDrop or contact [hemu171 on GitHub](https://github.com/hemu171). Describe the organisation, the intended use and whether you need to distribute changes.
 
 ## Patents, violations and liability
 

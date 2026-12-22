@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pytest
 
-from tushar import Surface, Wall, fluid, rose_steam_correlation, size_distribution
+from steamdrop import Surface, Wall, fluid, rose_steam_correlation, size_distribution
 
 STEAM = Surface(sites=2.5e8)
 

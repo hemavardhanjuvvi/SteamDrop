@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tushar-sim"
+name = "steamdrop-sim"
 version = "0.2.0"
 description = "Individual-droplet simulation of dropwise condensation, with the classical population theory alongside."
 readme = "README.md"
@@ -17,10 +17,10 @@ dependencies = ["numpy>=1.24", "numba>=0.59", "CoolProp>=6.4"]
 test = ["pytest", "ruff", "matplotlib"]
 
 [project.urls]
-Homepage = "https://github.com/hemu171/Tushar"
+Homepage = "https://github.com/hemu171/SteamDrop"
 
 [tool.setuptools]
-packages = ["tushar"]
+packages = ["steamdrop"]
 
 [tool.ruff]
 line-length = 120

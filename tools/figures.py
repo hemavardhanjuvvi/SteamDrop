@@ -11,7 +11,7 @@ from matplotlib.ticker import NullFormatter
 
 root = Path(__file__).parent.parent
 sys.path.insert(0, str(root))
-from tushar import Surface  # noqa: E402
+from steamdrop import Surface  # noqa: E402
 
 SIM, THEORY, GREY = "#257de0", "#b8501a", "#6b6b6b"
 
