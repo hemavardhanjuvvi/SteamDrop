@@ -209,3 +209,19 @@ def test_a_wall_that_never_sheds_is_reported():
 def test_too_small_a_patch_is_refused():
     with pytest.raises(ValueError, match="nucleation sites"):
         Wall(Surface(sites=1e6), 1e-4)
+
+
+def test_known_size_of_the_numerical_errors():
+    """The README says the default time step reads about 4 % high and a small patch a few per cent
+    low. Fail if either grows."""
+    s = Surface(sites=1e8, advancing_deg=91.5, receding_deg=88.5)
+
+    def flux(size, finer=1):
+        walls = [Wall(s, size * s.departure_radius, seed=k) for k in range(4)]
+        for w in walls:
+            w.dt /= finer
+        return np.mean([w.steady(turnovers=6).heat_flux for w in walls])
+
+    base = flux(6)
+    assert 0.90 < flux(6, finer=4) / base < 1.02
+    assert 0.98 < flux(10) / base < 1.10

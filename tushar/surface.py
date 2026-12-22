@@ -166,6 +166,7 @@ class Surface:
 
 
 def rose_steam_correlation(celsius: float, subcooling: float) -> float:
-    """Heat flux of good dropwise condensation of steam, W/m2: a fit to measurements by Rose (2002),
-    doi:10.1243/09576500260049034."""
+    """Heat flux of good dropwise condensation of steam, W/m2: the fit in Rose (2002),
+    doi:10.1243/09576500260049034, as later papers quote it. I have not seen the original page, so
+    check the quadratic term there before you rely on it. It adds 6 % at 1 K and 60 % at 10 K."""
     return 1e3 * celsius**0.8 * (5 * subcooling + 0.3 * subcooling**2)

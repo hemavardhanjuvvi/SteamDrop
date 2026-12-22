@@ -1,0 +1,163 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tushar: a live condenser wall</title>
+<style>
+  :root { --bg:#f6f7f5; --ink:#17211f; --soft:#5c6a66; --line:#d5dbd8; --wall:#20302f; --accent:#0b7a75; --theory:#b4531a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111817; --ink:#e8eeec; --soft:#9aa9a5; --line:#2c3a37; --wall:#0a1110; --accent:#43b8b0; --theory:#e08a4f; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif }
+  main { max-width:1080px; margin:0 auto; padding:28px 16px 48px }
+  h1 { font-size:1.65rem; line-height:1.2; margin:0 0 6px; text-wrap:balance }
+  p { margin:0 0 14px; max-width:68ch } .soft { color:var(--soft); font-size:.92rem }
+  .grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:28px; margin-top:20px }
+  @media (max-width:760px) { .grid { grid-template-columns:minmax(0,1fr) } }
+  canvas { display:block; width:100%; border-radius:6px } #wall { background:var(--wall); aspect-ratio:1 }
+  .now { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px }
+  .now b { display:block; font-size:1.5rem; font-weight:600; font-variant-numeric:tabular-nums; line-height:1.2 }
+  .now span { font-size:.85rem; color:var(--soft) }
+  label { display:grid; grid-template-columns:1fr auto; margin-bottom:10px; font-size:.95rem }
+  label output { font-variant-numeric:tabular-nums; color:var(--soft) } label input[type=range] { grid-column:1/-1; width:100%; accent-color:var(--accent) }
+  .row { display:flex; gap:8px; flex-wrap:wrap; margin:4px 0 18px }
+  button { font:inherit; font-size:.92rem; padding:7px 14px; border:1px solid var(--line); border-radius:6px; background:transparent; color:var(--ink); cursor:pointer }
+  button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--bg) }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+  h2 { font-size:1rem; margin:0 0 6px } #sizes { aspect-ratio:1.75 }
+  a { color:var(--accent) }
+</style>
+</head>
+<body>
+<main>
+  <h1>Steam condensing on a cold wall, one drop at a time</h1>
+  <p>Every circle is a drop of water that is being simulated. It grows, merges with its neighbours, and slides once it is too heavy for its contact line. It leaves a clean track where tiny drops start again, and tiny drops pass heat best.</p>
+  <div class="grid">
+    <div>
+      <canvas id="wall" width="900" height="900" role="img" aria-label="Drops growing, merging and sliding on a vertical wall"></canvas>
+      <p class="soft" id="scale" style="margin-top:8px"></p>
+    </div>
+    <div>
+      <div class="now">
+        <div><b id="q">–</b><span>kW/m² now</span></div>
+        <div><b id="film">–</b><span>times a 10 cm water film</span></div>
+        <div><b id="cover">–</b><span>of the wall covered</span></div>
+      </div>
+      <label>Wall colder than the steam by <output id="oT"></output><input id="T" type="range" min="0.5" max="6" step="0.5" value="2"></label>
+      <label>Contact angle (average) <output id="oA"></output><input id="A" type="range" min="90" max="150" step="2" value="90"></label>
+      <label>Contact angle hysteresis <output id="oH"></output><input id="H" type="range" min="2" max="30" step="1" value="8"></label>
+      <label>Places where drops can start <output id="oN"></output><input id="N" type="range" min="7.5" max="8.7" step="0.1" value="8"></label>
+      <div class="row">
+        <button id="jump" aria-pressed="false">Let merging drops jump off</button>
+        <button id="pause" aria-pressed="false">Pause</button>
+        <button id="again">Start again</button>
+      </div>
+      <h2>How many drops of each size</h2>
+      <canvas id="sizes" width="800" height="457" role="img" aria-label="Drop size distribution compared with the Rose power law"></canvas>
+      <p class="soft">Dots: this wall, averaged over time. Line: the power law of Le Fevre and Rose, which over-counts the small drops.</p>
+    </div>
+  </div>
+  <p class="soft" style="margin-top:24px">Pure steam at 100 °C, vertical wall. Real walls have far more starting places than a page can simulate, so real fluxes are higher. Drops recentre at once when they merge, which is realistic only near and above 90°. The model, its tests and its limits: <a href="https://github.com/hemu171/Tushar">github.com/hemu171/Tushar</a>.</p>
+</main>
+<script src="wall.js"></script>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id), css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let s, wall, hist, base, seed = 1, paused = false, jump = false, tracks = [], pops = [], log = [];
+const BINS = 26;
+
+function start() {
+  const A = +$("A").value, H = +$("H").value;
+  s = Tushar.surface({ subcooling: +$("T").value, advancing: Math.min(A + H / 2, 175), receding: A - H / 2, sites: 10 ** +$("N").value, jump: Infinity });
+  const size = Math.min(6 * s.departure, Math.sqrt(6000 / s.sites));   // keep it light enough for a phone
+  if (jump) s.jump = Math.min(2 / Math.sqrt(s.sites), s.departure / 4);
+  wall = new Tushar.Wall(s, size, seed++);
+  hist = new Float64Array(BINS); base = 0; tracks = []; pops = []; log = [[0, wall.condensed]];
+  $("oT").value = `${s.subcooling} °C`; $("oA").value = `${A}°`; $("oH").value = `${H}°`;
+  $("oN").value = `${Math.round(s.sites / 1e6)} per mm²`;
+  $("scale").textContent = `This patch is ${(size * 1e3).toFixed(1)} mm wide. Drops slide at ${(2 * s.departure * 1e3).toFixed(1)} mm across` + (jump ? `; merging drops above ${(s.jump * 2e6).toFixed(0)} µm jump off.` : ".");
+}
+
+function count() {
+  const lo = Math.log(0.25 / Math.sqrt(s.sites)), hi = Math.log(s.departure * 1.05);
+  for (let i = 0; i < wall.n; i++) { const b = Math.floor((Math.log(wall.r[i]) - lo) / (hi - lo) * BINS); if (b >= 0 && b < BINS) hist[b]++; }
+  base++;
+}
+
+function drawWall() {
+  const c = $("wall"), g = c.getContext("2d"), W = c.width, k = W / wall.size;
+  g.fillStyle = css("--wall"); g.fillRect(0, 0, W, W);
+  for (const t of tracks) {
+    g.globalAlpha = Math.max(0, 1 - (wall.time - t.t) / (0.02 * wall.size * 1e3 + 40 * wall.dt)); g.fillStyle = "#6fd3cc";
+    const w = wall.reach(t.r) * k; for (const o of [-W, 0, W]) { g.beginPath(); g.roundRect(t.x * k - w + o, W - t.y * k, 2 * w, W, w); g.fill(); }
+  }
+  for (const p of pops) {
+    const age = (wall.time - p.t) / (12 * wall.dt); if (age > 1) continue;
+    g.globalAlpha = 1 - age; g.strokeStyle = "#f2c14e"; g.lineWidth = 2; g.beginPath(); g.arc(p.x * k, W - p.y * k, p.r * k * (1 + 1.5 * age) + 2, 0, 7); g.stroke();
+  }
+  g.globalAlpha = 1;
+  for (let i = 0; i < wall.n; i++) {
+    const r = wall.reach(wall.r[i]) * k; if (r < 0.35) continue;
+    const y = W - wall.y[i] * k;
+    for (const o of wall.x[i] * k < r ? [0, W] : wall.x[i] * k > W - r ? [0, -W] : [0]) {
+      const x = wall.x[i] * k + o;
+      if (r > 5) { const f = g.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r);
+        f.addColorStop(0, "#f4fbfa"); f.addColorStop(.25, "#b9d4d1"); f.addColorStop(.8, "#7fa6a2"); f.addColorStop(1, "#4d7572"); g.fillStyle = f; }
+      else g.fillStyle = "#8fb3af";
+      g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+  }
+}
+
+function drawSizes() {
+  const c = $("sizes"), g = c.getContext("2d"), W = c.width, H = c.height, L = 92, B = 62, T = 14, R = 14;
+  g.clearRect(0, 0, W, H); g.font = "21px system-ui, sans-serif";
+  const lo = 0.25 / Math.sqrt(s.sites), hi = s.departure * 1.05, step = Math.log(hi / lo) / BINS;
+  const top = Math.ceil(Math.log10(s.rose(lo) * lo) + .3), bot = Math.floor(Math.log10(s.rose(s.departure) * s.departure)) - 1;
+  const X = (r) => L + (W - L - R) * Math.log(r / lo) / Math.log(hi / lo), Y = (v) => T + (H - T - B) * (top - Math.log10(v)) / (top - bot);
+  g.strokeStyle = css("--line"); g.fillStyle = css("--soft"); g.lineWidth = 1.5; g.textAlign = "right"; g.textBaseline = "middle";
+  for (let p = bot; p <= top; p++) { const y = Y(10 ** p); g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke();
+    if ((p - bot) % 2 === 0) g.fillText(p >= 6 ? `${10 ** (p - 6)}` : `${(10 ** (p - 6)).toPrecision(1)}`, L - 10, y); }
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (const um of [10, 30, 100, 300, 1000]) { const x = X(um * 1e-6); if (x > L && x < W - R - 20) g.fillText(um, x, H - B + 8); }
+  g.fillText("drop radius, µm", (L + W - R) / 2, H - 27);
+  g.save(); g.translate(8, (H - B) / 2); g.rotate(-Math.PI / 2); g.fillText("drops per mm²", 0, 0); g.restore();
+  g.strokeStyle = css("--theory"); g.lineWidth = 3; g.beginPath(); g.moveTo(X(lo), Y(s.rose(lo) * lo)); g.lineTo(X(s.departure), Y(s.rose(s.departure) * s.departure)); g.stroke();
+  g.fillStyle = css("--accent");
+  for (let b = 0; b < BINS; b++) { if (!hist[b] || !base) continue; const v = hist[b] / base / wall.size ** 2 / step, r = lo * Math.exp((b + .5) * step);
+    if (Math.log10(v) < bot) continue; g.beginPath(); g.arc(X(r), Y(v), 6, 0, 7); g.fill(); }
+}
+
+let frame = 0;
+function tick() {
+  if (!paused) {
+    const until = performance.now() + 9;
+    do {
+      wall.step();
+      for (const e of wall.events) (e.kind === "slide" ? tracks : pops).push(e);
+      wall.events.length = 0;
+      if (wall.time > 60 * wall.dt) { if (wall.sinceCount === undefined) wall.sinceCount = 0; if (wall.sinceCount++ % 10 === 0) count(); }
+    } while (performance.now() < until);
+    if (tracks.length > 40) tracks.splice(0, tracks.length - 40);
+    if (pops.length > 400) pops.splice(0, pops.length - 400);
+    log.push([wall.time, wall.condensed]);
+    while (log.length > 2 && log[1][0] < wall.time - 400 * wall.dt) log.shift();
+  }
+  drawWall();
+  if (frame++ % 12 === 0) {
+    drawSizes();
+    const [t0, v0] = log[0];
+    if (wall.time > t0) { const q = wall.flux(wall.condensed - v0, wall.time - t0); $("q").textContent = (q / 1e3).toFixed(1); $("film").textContent = (q / s.film(0.1)).toFixed(2); }
+    $("cover").textContent = `${Math.round(100 * wall.coverage())} %`;
+  }
+  requestAnimationFrame(tick);
+}
+for (const id of ["T", "A", "H", "N"]) $(id).addEventListener("input", start);
+$("again").onclick = start;
+$("pause").onclick = (e) => { paused = !paused; e.target.setAttribute("aria-pressed", paused); };
+$("jump").onclick = (e) => { jump = !jump; e.target.setAttribute("aria-pressed", jump); start(); };
+start(); tick();
+</script>
+</body>
+</html>

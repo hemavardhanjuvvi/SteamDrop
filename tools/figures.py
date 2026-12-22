@@ -1,42 +1,62 @@
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
-"""Draw docs/*.png from the npz that examples/site_density.py writes."""
+"""Draw docs/site_density.png from the npz that examples/site_density.py writes."""
 
 import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.collections import EllipseCollection
+from matplotlib.ticker import NullFormatter
 
 root = Path(__file__).parent.parent
 sys.path.insert(0, str(root))
-from tushar import Surface, rose_steam_correlation  # noqa: E402
+from tushar import Surface  # noqa: E402
 
-plt.style.use(root / "tools/style.mplstyle")
-d = np.load(root / "docs/site_density.npz")
-sites, q, err, theory = d["sliding"].T
+SIM, THEORY, GREY = "#257de0", "#b8501a", "#6b6b6b"
 
-fig, (a, b) = plt.subplots(1, 2, figsize=(9.6, 3.5), layout="constrained")
-a.errorbar(sites, q / 1e3, yerr=err / 1e3, marker="o", ms=5, capsize=3, label="every drop simulated")
-a.plot(sites, theory / 1e3, marker="s", ms=5, ls=(0, (5, 2)), label="population theory")
-a.axhline(d["film"] / 1e3, color="#00b894", lw=2, label="a falling film")
-a.axhline(rose_steam_correlation(100, 2) / 1e3, color="#191919", lw=1, ls=(0, (1, 2)))
-a.annotate("Rose's fit to experiments, at far more sites", (1.05e8, rose_steam_correlation(100, 2) / 1e3),
-           xytext=(0, 6), textcoords="offset points", fontsize=8.5, color="#666666")  # fmt: skip
-a.set(xscale="log", yscale="log", xlabel="nucleation sites (1/m$^2$)", ylabel="heat flux (kW/m$^2$)",
-      title="More places to nucleate, more heat")  # fmt: skip
-a.legend(loc="lower right")
 
-edges, density = d["edges"], d["density"]
-mid = np.sqrt(edges[1:] * edges[:-1])
-s = Surface(sites=float(d["sites"]), advancing_deg=91.5, receding_deg=88.5)
-keep = density > 0
-b.plot(mid[keep] * 1e6, density[keep], marker="o", ms=4, ls="none", label="simulated")
-r = np.geomspace(mid[0], mid[-1], 200)
-b.plot(r * 1e6, s.rose_distribution(r), ls=(0, (5, 2)), label="Le Fevre and Rose")
-b.axvline(0.5e6 / np.sqrt(s.sites), color="#191919", lw=1, ls=(0, (1, 2)))
-b.annotate("half the spacing between sites", (0.5e6 / np.sqrt(s.sites), density[keep].min()), xytext=(8, 10),
-           textcoords="offset points", fontsize=8.5, color="#666666")  # fmt: skip
-b.set(xscale="log", yscale="log", xlabel="drop radius (µm)", ylabel="drops per m$^2$ per m",
-      title="Drop sizes at 3.2 × 10$^9$ sites/m$^2$")  # fmt: skip
-b.legend(loc="upper right")
-fig.savefig(root / "docs/site_density.png")
+def draw():
+    plt.style.use(root / "tools/style.mplstyle")
+    plt.rcParams.update({"axes.titlesize": 9, "axes.titleweight": "normal", "axes.labelsize": 9, "legend.fontsize": 8,
+                         "xtick.labelsize": 7, "ytick.labelsize": 7, "axes.grid": False, "savefig.dpi": 300})  # fmt: skip
+    d = np.load(root / "docs/site_density.npz")
+    sites, q, err, theory, _ = d["sliding"].T
+    fig, (w, a, b) = plt.subplots(1, 3, figsize=(7.2, 2.75), layout="constrained")
+
+    s = Surface(sites=float(d["shown"]), advancing_deg=91.5, receding_deg=88.5)
+    x, y, r = d["drops"] * 1e3
+    size = float(d["size"]) * 1e3
+    for shift in (-size, 0, size):
+        w.add_collection(EllipseCollection(2 * r, 2 * r, 0 * r, units="x", offsets=np.c_[x + shift, y], transOffset=w.transData,
+                                           facecolor="#9cc4ee", edgecolor=SIM, linewidth=0.25))  # fmt: skip
+    w.set(xlim=(0, size), ylim=(0, size), aspect="equal", xlabel="mm", xticks=[0, 1, 2, 3], yticks=[],
+          title=f"{len(r):,} drops on one patch".replace(",", " "))  # fmt: skip
+    w.spines[["top", "right"]].set_visible(True)
+
+    a.errorbar(sites, q / 1e3, yerr=err / 1e3, marker="o", ms=5, lw=1.8, capsize=2, color=SIM, label="every drop simulated")
+    a.plot(sites, theory / 1e3, marker="s", ms=4, lw=1.4, ls=(0, (5, 2)), color=THEORY, label="population theory")
+    a.axhline(d["film"] / 1e3, color=GREY, lw=1, label="10 cm water film")
+    a.set(xscale="log", yscale="log", xlim=(8e7, 4.4e9), ylim=(6, 100), xlabel="starting sites per m²",
+          ylabel="heat flux (kW/m²)", title="More starting sites, more heat", yticks=[10, 20, 50, 100], yticklabels=["10", "20", "50", "100"])  # fmt: skip
+    a.yaxis.set_minor_formatter(NullFormatter())
+    a.legend(loc="lower right")
+
+    edges, density = d["edges"], d["density"]
+    mid, keep = np.sqrt(edges[1:] * edges[:-1]), density > 0
+    per_mm2 = mid * 1e-6  # drops per mm2 and per e-fold of radius
+    b.plot(mid[keep] * 1e6, (density * per_mm2)[keep], "o", ms=4, color=SIM, label="simulated")
+    line = np.geomspace(mid[0], mid[-1], 200)
+    b.plot(line * 1e6, s.rose_distribution(line) * line * 1e-6, ls=(0, (5, 2)), lw=1.4, color=THEORY, label="Le Fevre and Rose")
+    half = 0.5e6 / np.sqrt(s.sites)
+    b.axvline(half, color=GREY, lw=1, ls=(0, (1, 2)))
+    b.text(half * 1.12, 0.012, "half the spacing\nbetween sites", fontsize=8, color=GREY)
+    b.set(xscale="log", yscale="log", ylim=(0.008, 2e4), xlabel="drop radius (µm)", ylabel="drops per mm² per e-fold",
+          title="Small drops are over-counted", xticks=[10, 100, 1000], xticklabels=["10", "100", "1000"],
+          yticks=[0.01, 1, 100, 1e4], yticklabels=["0.01", "1", "100", "10k"])  # fmt: skip
+    b.legend(loc="upper right")
+    return fig
+
+
+if __name__ == "__main__":
+    draw().savefig(root / "docs/site_density.png")
