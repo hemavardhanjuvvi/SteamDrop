@@ -8,7 +8,7 @@ Steam that condenses in drops instead of a film can carry several times more hea
 
 ![A patch of wall with drops growing, merging and sliding off, drawn from the simulation](docs/wall.gif)
 
-**Try it live:** download [`demo/`](demo) and open `index.html`. It runs the same model in your browser, with sliders for the surface. There is nothing to install.
+**Try it live: [hemu171.github.io/Tushar](https://hemu171.github.io/Tushar/).** It runs the same model in your browser, with sliders for the surface. There is nothing to install. The code is in [`demo/`](demo).
 
 ## What it shows
 
