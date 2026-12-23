@@ -22,6 +22,19 @@ Steam at 100 °C on a wall 2 K colder, with 3° of contact angle hysteresis.
 - **Dropwise is not better by default.** These drops need about 10⁹ sites/m² to beat a 10 cm water film. Theory says 4 × 10⁸.
 - **Making drops jump off barely helps on a crowded wall.** On a superhydrophobic wall with 10¹⁰ sites/m², clearing every merged drop above 5 µm cuts the covered area from 92 % to 35 % and adds only 4 % heat. Drops much smaller than that already carry most of it.
 
+### Is it worth coating a condenser tube?
+
+A wall is not a condenser. In a tube the same heat must also cross the metal and the cooling water, and drops change neither. `steamdrop.Tube` puts the wall on a tube and finds the temperature at which both sides agree. Here steam at 40 °C meets a 1 inch titanium tube with water at 25 °C and 2 m/s inside, as in a power station.
+
+![Extra heat through the tube against how much better its outside gets](docs/condenser_tube.png)
+
+- **Even perfect drops add at most 53 %.** With a film outside, 65 % of the resistance is already in the metal and the water. Take the film away entirely and that part stays. A dirty tube gains at most 29 %.
+- **Good drops reach most of it.** Rose's fit to measured dropwise condensation is 8.6 times better than the film here and adds 44 %. Making the surface better still has little left to win.
+- **The sparse surfaces simulated here gain little**: 7 % at 10⁹ sites/m², 17 % at 3 × 10⁹, and a loss of 19 % at 10⁸.
+- **A thick coating cancels the gain.** A polymer layer of 17 µm (0.2 W/m/K) resists as much as the film it replaces.
+
+This is one clean tube in pure steam. Real condensers also hold some air, and tubes low in a bundle get rained on from above, which thickens a film and so favours drops. `examples/condenser_tube.py` runs it.
+
 How far to trust the fluxes: random site patterns move them by about 1 %. The default time step reads about 4 % high. A patch three times taller and wider than the one used here carries about 8 % more. So read them as good to 10 %, which is well inside the gap to the theory.
 
 ## Use it
@@ -50,7 +63,17 @@ from steamdrop import Surface, fluid
 r134a = Surface(fluid=fluid("R134a", 40), sites=1e10, advancing_deg=110, receding_deg=95)
 ```
 
-`examples/site_density.py` is the sweep above. It writes the data for the figure.
+A tube with cooling water:
+
+```python
+from steamdrop import Tube, balance, film_on_tube, fluid, rose_steam_correlation
+tube, water = Tube(outer=0.0254, wall=0.0007, conductivity=21, water=25, speed=2), fluid("Water", 40)
+film = balance(tube, 40, lambda dt: film_on_tube(water, tube.outer, dt))
+drops = balance(tube, 40, lambda dt: rose_steam_correlation(40, dt))
+print(film.overall, drops.overall)     # 4067 and 5865 W/m2K
+```
+
+`examples/site_density.py` and `examples/condenser_tube.py` are the two studies above. They write the data for the figures.
 
 ## How it works
 
@@ -72,6 +95,8 @@ The wall is periodic sideways and has a top and a bottom. Volume is conserved ex
 | Rose's distribution normalised over the wall area | 10⁻⁴ |
 | The small-drop branch joining Rose's at the site spacing, in value and slope | 10⁻⁹ |
 | Coverage of a coarsening pattern at 90°, against the 0.55 of breath-figure experiments (Beysens, *C. R. Physique* 7, 2006) | 0.55 ± 0.03 |
+| Tube balance against the closed form for a fixed coefficient | 10⁻⁹ |
+| Cooling water at Re = 54,000 against Dittus and Boelter's older formula | 15 % |
 | The browser demo against the Python model: single drop, then six whole walls | 10⁻⁵, then 5 % |
 | Finer time step and larger patch | the sizes given above |
 | Population theory at 10¹² sites/m² against Rose's fit to steam experiments, 1–10 K | 10 % low at 1 K, 39 % low at 10 K |
@@ -83,7 +108,7 @@ The wall is periodic sideways and has a top and a bottom. Volume is conserved ex
 - Drops are spherical caps with one contact angle, so they do not deform as they slide, and sliding is instantaneous.
 - Vapour is uniform at saturation: no vapour-side resistance, no non-condensable gas, no sweeping of the vapour by the flow.
 - Merging is instantaneous and conserves volume, with the new drop at the centre of mass. The jumping criterion is a radius threshold, not a surface-energy budget.
-- A wall is one patch under uniform subcooling. Its height matters a little, as said above, but there is no connection to a tube wall or a coolant.
+- A wall is one patch under uniform subcooling. Its height matters a little, as said above. `Tube` joins it to a coolant, but at one place along the tube, with the coefficient of a flat vertical patch used all round.
 
 ## Licence
 
