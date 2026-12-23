@@ -17,7 +17,7 @@ dependencies = ["numpy>=1.24", "numba>=0.59", "CoolProp>=6.4"]
 test = ["pytest", "ruff", "matplotlib"]
 
 [project.urls]
-Homepage = "https://github.com/hemu171/SteamDrop"
+Homepage = "https://github.com/hemavardhanjuvvi/SteamDrop"
 
 [tool.setuptools]
 packages = ["steamdrop"]
