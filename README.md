@@ -107,6 +107,7 @@ The wall is periodic sideways and has a top and a bottom. Volume is conserved ex
 - **Use it at contact angles near or above 90°.** A merged drop here jumps straight to its new round shape. On a surface that wets more, its edge sticks and it covers more. Experiments give a covered fraction near 0.70 at 60°, and this model still gives 0.55.
 - Drops are spherical caps with one contact angle, so they do not deform as they slide, and sliding is instantaneous.
 - Vapour is uniform at saturation: no vapour-side resistance, no non-condensable gas, no sweeping of the vapour by the flow.
+- On a horizontal wall drops can only leave by jumping. Without a jumping radius there is no steady state, and `steady` says so unless you give it a `max_time`.
 - Merging is instantaneous and conserves volume, with the new drop at the centre of mass. The jumping criterion is a radius threshold, not a surface-energy budget.
 - A wall is one patch under uniform subcooling. Its height matters a little, as said above. `Tube` joins it to a coolant, but at one place along the tube, with the coefficient of a flat vertical patch used all round.
 
