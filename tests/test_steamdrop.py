@@ -225,3 +225,9 @@ def test_known_size_of_the_numerical_errors():
     base = flux(6)
     assert 0.90 < flux(6, finer=4) / base < 1.02
     assert 0.98 < flux(10) / base < 1.10
+
+
+def test_steady_refuses_a_wall_that_drops_cannot_leave():
+    """It used to run forever."""
+    with pytest.raises(ValueError, match="never leave"):
+        Wall(Surface(sites=2.5e8, tilt_deg=0), 2e-3, seed=1).steady()

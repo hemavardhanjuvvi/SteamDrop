@@ -297,6 +297,8 @@ class Wall:
         One turnover is the shedding of as much liquid as the wall holds. The uncertainty comes from
         the scatter between ten consecutive blocks, so slow swings between departures are included.
         """
+        if np.isinf(max_time) and np.isinf(self.surface.departure_radius) and self.surface.jump_radius is None:
+            raise ValueError("drops never leave a horizontal wall without jumping, so it has no steady state")
         flux, cover, start = [], [], None
         while self.time < max_time:
             f = self.run(20 * self.dt)[0]
